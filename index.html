@@ -1,0 +1,476 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.wrap {
+  background: #0b0c2a;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  padding: 36px 32px 40px;
+  border-radius: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.brand-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.logo { font-family: monospace; font-size: 13px; color: #f5c842; letter-spacing: 0.1em; text-transform: uppercase; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #1428a0; border: 1px solid #2a44c8;
+  border-radius: 100px; padding: 4px 12px 4px 8px;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #f5c842; }
+.badge-text { font-size: 11px; color: #fff; letter-spacing: 0.08em; text-transform: uppercase; }
+h1 { font-size: 26px; font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: 8px; }
+h1 span { color: #f5c842; }
+.sub { font-size: 15px; color: rgba(255,255,255,0.7); line-height: 1.6; margin-bottom: 28px; }
+
+.input-row {
+  display: flex; gap: 10px; margin-bottom: 14px;
+}
+.main-input {
+  flex: 1; background: #0e1245; border: 1.5px solid #2a44c8;
+  border-radius: 10px; padding: 14px 16px;
+  font-size: 15px; color: #fff; outline: none;
+  font-family: inherit;
+}
+.main-input::placeholder { color: rgba(255,255,255,0.35); }
+.main-input:focus { border-color: #f5c842; }
+.btn-search {
+  background: #f5c842; color: #0b0c2a; border: none;
+  border-radius: 10px; padding: 14px 22px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  font-family: inherit; white-space: nowrap;
+  transition: opacity 0.15s;
+}
+.btn-search:hover { opacity: 0.88; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.chip {
+  background: #0e1245; border: 1px solid #1e2e90;
+  border-radius: 100px; padding: 6px 14px;
+  font-size: 13px; color: rgba(255,255,255,0.75);
+  cursor: pointer; transition: all 0.15s;
+}
+.chip:hover { border-color: #f5c842; color: #f5c842; }
+
+.divider { height: 1px; background: #1a1e5a; margin-bottom: 24px; }
+
+.results { display: none; }
+.results.visible { display: block; }
+
+.result-label {
+  font-size: 11px; font-family: monospace; color: #f5c842;
+  text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 16px;
+}
+.topic-heading {
+  font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 6px;
+}
+.topic-sub { font-size: 14px; color: rgba(255,255,255,0.6); margin-bottom: 22px; line-height: 1.6; }
+
+.tool-card {
+  background: #0e1245; border: 1px solid #1e2e90;
+  border-radius: 12px; padding: 18px 20px;
+  margin-bottom: 12px; cursor: pointer;
+  transition: border-color 0.15s;
+  border-left: 3px solid #f5c842;
+}
+.tool-card:hover { border-color: #f5c842; border-left-color: #f5c842; }
+.tool-card.expanded { border-color: #f5c842; }
+
+.tool-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tool-name { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+.tool-tagline { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+.toggle-icon {
+  color: #f5c842; font-size: 18px; flex-shrink: 0;
+  margin-top: 2px; transition: transform 0.2s;
+  font-weight: 700;
+}
+.tool-card.expanded .toggle-icon { transform: rotate(45deg); }
+
+.tool-detail {
+  display: none; margin-top: 16px;
+  border-top: 1px solid #1a1e5a; padding-top: 16px;
+}
+.tool-card.expanded .tool-detail { display: block; }
+
+.detail-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; margin-bottom: 14px; }
+.detail-box { background: #0b0c2a; border-radius: 8px; padding: 12px 14px; }
+.detail-box-label { font-size: 11px; color: #f5c842; text-transform: uppercase; letter-spacing: 0.1em; font-family: monospace; margin-bottom: 6px; }
+.detail-box-text { font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.6; }
+
+.how-it-works { margin-bottom: 14px; }
+.how-label { font-size: 11px; color: #8899cc; text-transform: uppercase; letter-spacing: 0.1em; font-family: monospace; margin-bottom: 8px; }
+.step-list { display: flex; flex-direction: column; gap: 6px; }
+.step-item { display: flex; gap: 10px; align-items: flex-start; }
+.step-num {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #1428a0; color: #f5c842;
+  font-size: 11px; font-weight: 700; display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.step-text { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.55; }
+
+.empty-state {
+  text-align: center; padding: 32px 20px;
+  color: rgba(255,255,255,0.35); font-size: 14px; line-height: 1.7;
+}
+.empty-icon { font-size: 28px; margin-bottom: 10px; }
+
+.cta-strip {
+  background: #f5c842; border-radius: 10px;
+  padding: 16px 20px; margin-top: 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.cta-strip-text { font-size: 14px; font-weight: 600; color: #0b0c2a; }
+.cta-strip-sub { font-size: 12px; color: #3a3a0a; margin-top: 2px; }
+.cta-strip-date { font-size: 12px; font-family: monospace; color: #0b0c2a; text-align: right; white-space: nowrap; }
+</style>
+
+<div class="wrap">
+  <div class="brand-row">
+    <div class="logo">Kodee</div>
+    <div class="badge"><div class="badge-dot"></div><span class="badge-text">Kode with Vibes</span></div>
+  </div>
+
+  <h1>What's <span>eating your time</span><br>every week?</h1>
+  <p class="sub">Type a task or pain point below — we'll suggest tools you can build yourself at the workshop. No coding needed.</p>
+
+  <div class="input-row">
+    <input class="main-input" id="searchInput" type="text" placeholder="e.g. client onboarding, follow-up emails, tracking..." />
+    <button class="btn-search" onclick="doSearch()">Find tools &rarr;</button>
+  </div>
+
+  <div class="chips" id="chipRow"></div>
+  <div class="divider"></div>
+
+  <div class="results" id="results">
+    <div class="result-label" id="resultLabel">Suggested tools for you</div>
+    <div class="topic-heading" id="topicHeading"></div>
+    <div class="topic-sub" id="topicSub"></div>
+    <div id="toolList"></div>
+    <div class="cta-strip">
+      <div>
+        <div class="cta-strip-text">Build this at Kode with Vibes</div>
+        <div class="cta-strip-sub">You'll go from idea to working tool in one evening. No coding required.</div>
+      </div>
+      <div class="cta-strip-date"><strong>14 April 2026</strong><br>6:30 PM SGT</div>
+    </div>
+  </div>
+
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">&#128161;</div>
+    Pick a topic above or type your own — we'll suggest tools you can build in one evening.
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "client onboarding": {
+    heading: "Client onboarding",
+    sub: "Stop spending hours repeating the same process for every new client. Here are tools that do it for you.",
+    tools: [
+      {
+        name: "AI onboarding assistant",
+        tagline: "Answers every new client question automatically — 24/7",
+        problem: "You repeat the same explanation to every new client before they even start.",
+        solution: "A chatbot trained on your process. Clients ask, it answers. You only step in when it matters.",
+        steps: ["Client fills a short intake form", "Chatbot guides them through your process", "You get notified only when action is needed"],
+        complexity: "Beginner", time: "1–2 hrs to build"
+      },
+      {
+        name: "Welcome portal",
+        tagline: "A mini-website your clients land on after signing up",
+        problem: "New clients are confused about next steps and keep messaging you.",
+        solution: "A branded page with their next steps, key links, intro video, and FAQ — all in one place.",
+        steps: ["Client signs contract", "They get a link to their personal portal", "Everything they need is right there"],
+        complexity: "Beginner", time: "1 hr to build"
+      },
+      {
+        name: "Onboarding checklist tool",
+        tagline: "Tracks exactly where every client is in your process",
+        problem: "You juggle 5+ clients and lose track of who has done what.",
+        solution: "A simple tracker where you (and the client) can see what's done and what's next.",
+        steps: ["Add new client to the tracker", "Both sides check off completed steps", "You see everyone's status at a glance"],
+        complexity: "Beginner", time: "1.5 hrs to build"
+      }
+    ]
+  },
+  "follow up": {
+    heading: "Follow-ups & client communication",
+    sub: "Never let a lead go cold or forget to check in again. Build tools that follow up for you.",
+    tools: [
+      {
+        name: "Follow-up reminder bot",
+        tagline: "Tells you exactly who to contact and when",
+        problem: "Leads fall through the cracks because you forget to follow up.",
+        solution: "Enter a contact and a date — the tool reminds you and even drafts a follow-up message.",
+        steps: ["Log a lead or client interaction", "Set a follow-up date", "Get a reminder with a suggested message"],
+        complexity: "Beginner", time: "1 hr to build"
+      },
+      {
+        name: "AI email drafter",
+        tagline: "Writes personalised follow-up emails in seconds",
+        problem: "Writing the same type of follow-up email over and over is exhausting.",
+        solution: "Enter the client name and context — the tool writes a warm, personalised email for you to review and send.",
+        steps: ["Enter client name + last interaction", "Tool generates a personalised email", "Review, tweak, and hit send"],
+        complexity: "Beginner", time: "45 mins to build"
+      }
+    ]
+  },
+  "booking": {
+    heading: "Bookings & scheduling",
+    sub: "Eliminate the back-and-forth of scheduling. Let clients book themselves.",
+    tools: [
+      {
+        name: "Smart booking intake",
+        tagline: "Collects all the info you need before a session",
+        problem: "Clients book a call but you have no context — you spend the first 10 minutes just catching up.",
+        solution: "A form that collects goals, background, and expectations before the meeting so you can jump straight in.",
+        steps: ["Client books a session", "They fill a pre-session intake form", "You review it before the call"],
+        complexity: "Beginner", time: "45 mins to build"
+      },
+      {
+        name: "Service menu tool",
+        tagline: "Clients pick what they need — you get a clear brief",
+        problem: "Clients aren't sure what service they need, leading to long back-and-forth emails.",
+        solution: "An interactive menu where clients describe their situation and the tool recommends the right service.",
+        steps: ["Client answers 3–5 quick questions", "Tool recommends the right service", "Client books directly"],
+        complexity: "Beginner", time: "1 hr to build"
+      }
+    ]
+  },
+  "reporting": {
+    heading: "Reports & updates",
+    sub: "Stop manually compiling updates. Build tools that generate reports in one click.",
+    tools: [
+      {
+        name: "Auto progress report",
+        tagline: "Generates a client-ready update in seconds",
+        problem: "Writing weekly or monthly reports takes hours and feels repetitive.",
+        solution: "Enter key metrics or notes — the tool formats them into a professional report ready to send.",
+        steps: ["Enter your notes or data", "Tool structures it into a clean report", "Copy and send to client"],
+        complexity: "Beginner", time: "1 hr to build"
+      },
+      {
+        name: "Parent/client update tool",
+        tagline: "Sends short, clear updates without the effort",
+        problem: "Updating parents or clients individually takes too long.",
+        solution: "Log progress once — the tool formats a clear update message per person, ready to copy-paste or send.",
+        steps: ["Log update for each person", "Tool formats a personalised message", "Send in bulk or individually"],
+        complexity: "Beginner", time: "1.5 hrs to build"
+      }
+    ]
+  },
+  "content": {
+    heading: "Content creation",
+    sub: "Stop staring at a blank page. Build tools that give you a first draft instantly.",
+    tools: [
+      {
+        name: "AI content brief generator",
+        tagline: "Turns your topic into a full content plan",
+        problem: "You know what you want to write about but struggle to structure it.",
+        solution: "Enter a topic — the tool generates a full outline with key points, angles, and hooks.",
+        steps: ["Enter your topic or keyword", "Tool generates outline + hook ideas", "Start writing from a solid structure"],
+        complexity: "Beginner", time: "45 mins to build"
+      },
+      {
+        name: "Social post repurposer",
+        tagline: "Turns one idea into posts for 3 platforms",
+        problem: "Creating content for LinkedIn, Instagram, and email separately is exhausting.",
+        solution: "Enter one core idea — the tool rewrites it in the right format and tone for each platform.",
+        steps: ["Enter your core message", "Tool rewrites for LinkedIn, Instagram, email", "Review and post"],
+        complexity: "Beginner", time: "1 hr to build"
+      }
+    ]
+  },
+  "sales": {
+    heading: "Sales & lead generation",
+    sub: "Build tools that qualify leads and handle early conversations — so you focus on closing.",
+    tools: [
+      {
+        name: "AI version of yourself",
+        tagline: "Answers 'how do you work?' before clients book a call",
+        problem: "Every potential client asks the same questions before deciding to work with you.",
+        solution: "A chatbot that reflects your voice, services, and process. Clients get answers instantly — and come to calls ready to commit.",
+        steps: ["Potential client lands on your page", "They chat with your AI version", "Qualified leads book a call"],
+        complexity: "Intermediate", time: "2 hrs to build"
+      },
+      {
+        name: "Lead qualifier tool",
+        tagline: "Filters out wrong-fit clients before they reach your inbox",
+        problem: "You waste time on discovery calls with clients who aren't the right fit.",
+        solution: "A short questionnaire that scores leads based on budget, timeline, and fit — only the right ones proceed.",
+        steps: ["Lead fills a short form", "Tool scores their fit", "Good fits get your calendar link; others get a polite redirect"],
+        complexity: "Beginner", time: "1 hr to build"
+      },
+      {
+        name: "Proposal generator",
+        tagline: "Creates a custom proposal in 2 minutes",
+        problem: "Writing proposals from scratch for every client takes hours.",
+        solution: "Fill in the client details and scope — the tool outputs a professional proposal ready to send.",
+        steps: ["Enter client name, scope, and price", "Tool formats a complete proposal", "Send as PDF or link"],
+        complexity: "Beginner", time: "1.5 hrs to build"
+      }
+    ]
+  },
+  "loyalty": {
+    heading: "Customer loyalty & retention",
+    sub: "Keep your best customers coming back — without paying for expensive third-party software.",
+    tools: [
+      {
+        name: "Loyalty points tracker",
+        tagline: "Your own loyalty program — no monthly fees",
+        problem: "Third-party loyalty apps are expensive, and Excel is a mess.",
+        solution: "A simple tool where customers earn and redeem points every visit. You own it completely.",
+        steps: ["Customer makes a purchase", "Points are logged in the tool", "Customer redeems rewards at milestone"],
+        complexity: "Intermediate", time: "2 hrs to build"
+      },
+      {
+        name: "VIP customer portal",
+        tagline: "Shows your top customers their status and perks",
+        problem: "Your loyal customers don't feel special — they don't know they're VIPs.",
+        solution: "A mini-portal where customers check their points, tier, and exclusive offers.",
+        steps: ["Customer logs in with their email", "They see their points and tier", "They claim offers or book perks"],
+        complexity: "Intermediate", time: "2 hrs to build"
+      }
+    ]
+  },
+  "tracking": {
+    heading: "Progress & project tracking",
+    sub: "Replace messy spreadsheets with a tool that actually works the way your brain does.",
+    tools: [
+      {
+        name: "Student or client progress tracker",
+        tagline: "Log progress once, update everyone automatically",
+        problem: "Updating each person individually is eating up hours every week.",
+        solution: "A tool where you log progress for each person — it formats and sends updates automatically.",
+        steps: ["Log session notes or scores", "Tool compiles progress per person", "Send updates in one click"],
+        complexity: "Beginner", time: "1.5 hrs to build"
+      },
+      {
+        name: "Project status dashboard",
+        tagline: "See all active projects at a glance",
+        problem: "You manage multiple projects and context-switching kills your focus.",
+        solution: "A simple dashboard showing status, next action, and deadline for every project.",
+        steps: ["Add projects and tasks", "Update status as you go", "See everything at a glance"],
+        complexity: "Beginner", time: "1 hr to build"
+      }
+    ]
+  },
+  "hospitality": {
+    heading: "Hotels & hospitality",
+    sub: "Delight your guests with tools that feel personal — not generic.",
+    tools: [
+      {
+        name: "Local guide chatbot",
+        tagline: "Your team's hidden gems, available 24/7",
+        problem: "Guests keep asking 'what's good around here?' and Google gives them the same touristy results.",
+        solution: "A chatbot trained on your team's actual favourite spots — food, activities, hidden gems.",
+        steps: ["Guest scans QR code at check-in", "They chat with the local guide bot", "They get personalised, honest recommendations"],
+        complexity: "Intermediate", time: "2 hrs to build"
+      },
+      {
+        name: "Guest request tracker",
+        tagline: "No request slips through the cracks",
+        problem: "Guest requests get lost between WhatsApp, front desk notes, and verbal handovers.",
+        solution: "A simple tool where staff log and track every guest request to completion.",
+        steps: ["Staff logs request from guest", "Assigned team member gets notified", "Request marked done when complete"],
+        complexity: "Beginner", time: "1 hr to build"
+      }
+    ]
+  }
+};
+
+const CHIPS = [
+  "Client onboarding", "Follow up", "Booking",
+  "Reporting", "Content", "Sales", "Loyalty", "Tracking", "Hospitality"
+];
+
+const chipRow = document.getElementById('chipRow');
+CHIPS.forEach(c => {
+  const el = document.createElement('div');
+  el.className = 'chip';
+  el.textContent = c;
+  el.onclick = () => { document.getElementById('searchInput').value = c; doSearch(); };
+  chipRow.appendChild(el);
+});
+
+function findMatch(query) {
+  const q = query.toLowerCase().trim();
+  for (const key of Object.keys(DATA)) {
+    if (q.includes(key) || key.includes(q)) return DATA[key];
+  }
+  const words = q.split(/\s+/);
+  for (const w of words) {
+    for (const key of Object.keys(DATA)) {
+      if (key.includes(w) || w.includes(key.split(' ')[0])) return DATA[key];
+    }
+  }
+  return null;
+}
+
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  const match = findMatch(q);
+  const results = document.getElementById('results');
+  const empty = document.getElementById('emptyState');
+  const toolList = document.getElementById('toolList');
+
+  if (!match) {
+    results.classList.remove('visible');
+    empty.innerHTML = '<div class="empty-icon">&#128269;</div>No match found for "' + q + '". Try: client onboarding, follow up, booking, reporting, content, sales, loyalty, tracking, or hospitality.';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  document.getElementById('topicHeading').textContent = match.heading;
+  document.getElementById('topicSub').textContent = match.sub;
+
+  toolList.innerHTML = '';
+  match.tools.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'tool-card';
+    card.innerHTML = `
+      <div class="tool-header">
+        <div>
+          <div class="tool-name">${t.name}</div>
+          <div class="tool-tagline">${t.tagline}</div>
+        </div>
+        <div class="toggle-icon">+</div>
+      </div>
+      <div class="tool-detail">
+        <div class="detail-row">
+          <div class="detail-box">
+            <div class="detail-box-label">The problem</div>
+            <div class="detail-box-text">${t.problem}</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">What you build</div>
+            <div class="detail-box-text">${t.solution}</div>
+          </div>
+        </div>
+        <div class="how-it-works">
+          <div class="how-label">How it works</div>
+          <div class="step-list">${t.steps.map((s, si) => `<div class="step-item"><div class="step-num">${si+1}</div><div class="step-text">${s}</div></div>`).join('')}</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div style="background:#1428a0;border-radius:6px;padding:5px 10px;font-size:12px;color:#fff;">${t.complexity}</div>
+          <div style="background:#0e1245;border-radius:6px;padding:5px 10px;font-size:12px;color:rgba(255,255,255,0.7);">${t.time}</div>
+        </div>
+      </div>`;
+    card.onclick = () => {
+      const wasOpen = card.classList.contains('expanded');
+      document.querySelectorAll('.tool-card').forEach(c => c.classList.remove('expanded'));
+      if (!wasOpen) card.classList.add('expanded');
+    };
+    toolList.appendChild(card);
+  });
+
+  results.classList.add('visible');
+}
+
+document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+</script>
